@@ -9,8 +9,8 @@ public:
     Brick() = default;
     Brick(sf::Vector2f pos, sf::Color color);
 
-    // Update
-    void DoBallCollision(Ball& ball);
+    // Update. Returns true if the ball hit the brick.
+    bool DoBallCollision(Ball& ball);
 
     // Render
     void Render(sf::RenderTarget& target);

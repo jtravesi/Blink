@@ -45,11 +45,14 @@ void Game::Update()
     paddle.Update(dt, walls);
     paddle.DoBallCollision(ball);
 
-    for (int rows = 0; rows < numRows; ++rows)
+    // Break at most one brick per step. Where two bricks meet, the ball
+    // touches both at once, and bouncing off each would cancel out.
+    bool hitBrick = false;
+    for (int rows = 0; rows < numRows && !hitBrick; ++rows)
     {
-        for (int cols = 0; cols < numCols; ++cols)
+        for (int cols = 0; cols < numCols && !hitBrick; ++cols)
         {
-            bricks[rows][cols].DoBallCollision(ball);
+            hitBrick = bricks[rows][cols].DoBallCollision(ball);
         }
     }
 }

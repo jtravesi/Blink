@@ -6,6 +6,7 @@ Ball::Ball(const sf::Vector2f& startPos, const sf::Vector2f& startDir)
     startPos(startPos),
     startDir(startDir),
     pos(startPos),
+    prevPos(startPos),
     dir(startDir),
     speed(startSpeed)
 {
@@ -23,6 +24,7 @@ void Ball::Render(sf::RenderTarget& target)
 
 void Ball::Update(const float& dt)
 {
+    prevPos = pos;
     pos += dir * speed * dt;
     ball.setPosition(pos);
 }
@@ -85,9 +87,25 @@ bool Ball::DoWallCollisions(const sf::FloatRect& walls)
     return false;
 }
 
+void Ball::SetPosition(sf::Vector2f pos)
+{
+    this->pos = pos;
+    ball.setPosition(pos);
+}
+
+void Ball::SetDirection(sf::Vector2f dir)
+{
+    this->dir = dir;
+}
+
 sf::FloatRect Ball::GetRect() const
 {
     return ball.getGlobalBounds();
+}
+
+sf::FloatRect Ball::GetPreviousRect() const
+{
+    return { prevPos, { 2.0f * radius, 2.0f * radius } };
 }
 
 const sf::Vector2f Ball::GetPosition() const

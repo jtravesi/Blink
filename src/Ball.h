@@ -27,8 +27,14 @@ public:
     // Collision
     bool DoWallCollisions(const sf::FloatRect& walls);
 
+    // Setters
+    void SetPosition(sf::Vector2f pos);
+    void SetDirection(sf::Vector2f dir);
+
     // Getters
     sf::FloatRect GetRect() const;
+    // Where the ball was before the last Update
+    sf::FloatRect GetPreviousRect() const;
     const sf::Vector2f GetPosition() const;
     const sf::Vector2f GetDirection() const;
 
@@ -44,6 +50,7 @@ private:
     const sf::Vector2f startPos;
     sf::Vector2f startDir;
     sf::Vector2f pos;
+    sf::Vector2f prevPos;
     sf::Vector2f dir;
     float speed;
 
