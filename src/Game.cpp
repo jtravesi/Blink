@@ -7,7 +7,7 @@ Game::Game()
     ball({ screenWidth / 2.0f, screenHeight / 2.0f }, { 0.0f, 1.0f }),
     paddle({ screenWidth / 3.0f, 8.0f * screenHeight / 10.0f })
 {
-    
+
     for (int rows = 0; rows < numRows; ++rows)
     {
         for (int cols = 0; cols < numCols; ++cols)

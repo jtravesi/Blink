@@ -2,107 +2,107 @@
 #include <cmath>
 
 Ball::Ball(const sf::Vector2f& startPos, const sf::Vector2f& startDir)
-	:
-	startPos(startPos),
-	startDir(startDir),
-	pos(startPos),
-	dir(startDir),
-	speed(startSpeed)
+    :
+    startPos(startPos),
+    startDir(startDir),
+    pos(startPos),
+    dir(startDir),
+    speed(startSpeed)
 {
-	NormalizeDir();
+    NormalizeDir();
 
-	ball.setPosition(pos);
-	ball.setRadius(radius);
-	ball.setFillColor(sf::Color::Magenta);
+    ball.setPosition(pos);
+    ball.setRadius(radius);
+    ball.setFillColor(sf::Color::Magenta);
 }
 
 void Ball::Render(sf::RenderTarget& target)
 {
-	target.draw(ball);
+    target.draw(ball);
 }
 
 void Ball::Update(const float& dt)
 {
-	pos += dir * speed * dt;
-	ball.setPosition(pos);
+    pos += dir * speed * dt;
+    ball.setPosition(pos);
 }
 
 void Ball::ReboundX()
 {
-	dir.x = -dir.x;
+    dir.x = -dir.x;
 }
 
 void Ball::ReboundY()
 {
-	dir.y = -dir.y;
+    dir.y = -dir.y;
 }
 
 void Ball::Rebound(sf::Vector2f dir)
 {
-	this->dir = dir;
-	NormalizeDir();
+    this->dir = dir;
+    NormalizeDir();
 }
 
 void Ball::IncrementSpeed()
 {
-	speed += speedRate;
+    speed += speedRate;
 }
 
 void Ball::Respawn()
 {
-	pos = startPos;
-	dir = startDir;
-	speed = startSpeed;
+    pos = startPos;
+    dir = startDir;
+    speed = startSpeed;
 }
 
 bool Ball::Falls(float bottomWalls) const
 {
-	const float margin = 200.0f;
-	if (pos.y > bottomWalls + margin)
-	{
-		return true;
-	}
+    const float margin = 200.0f;
+    if (pos.y > bottomWalls + margin)
+    {
+        return true;
+    }
 
-	return false;
+    return false;
 }
 
 bool Ball::DoWallCollisions(const sf::FloatRect& walls)
 {
-	const float right = walls.position.x + walls.size.x;
+    const float right = walls.position.x + walls.size.x;
 
-	if(pos.y <= walls.position.y)
-	{
-		ReboundY();
-		return true;
-	}
+    if(pos.y <= walls.position.y)
+    {
+        ReboundY();
+        return true;
+    }
 
-	if (pos.x < walls.position.x || pos.x + 2.0f * radius > right)
-	{
-		ReboundX();
-		return true;
-	}
+    if (pos.x < walls.position.x || pos.x + 2.0f * radius > right)
+    {
+        ReboundX();
+        return true;
+    }
 
-	return false;
+    return false;
 }
 
 sf::FloatRect Ball::GetRect() const
 {
-	return ball.getGlobalBounds();
+    return ball.getGlobalBounds();
 }
 
 const sf::Vector2f Ball::GetPosition() const
 {
-	return pos;
+    return pos;
 }
 
 const sf::Vector2f Ball::GetDirection() const
 {
-	return dir;
+    return dir;
 }
 
 void Ball::NormalizeDir()
 {
-	const float norm = std::sqrt(dir.x * dir.x + dir.y * dir.y);
+    const float norm = std::sqrt(dir.x * dir.x + dir.y * dir.y);
 
-	dir /= norm;
+    dir /= norm;
 }
