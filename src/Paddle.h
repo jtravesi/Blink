@@ -33,7 +33,7 @@ private:
 
     // Movement
     sf::Vector2f pos;
-    static constexpr float speed = 500.0f;
+    static constexpr float speed = 600.0f;
 
     void SetPosition(sf::Vector2f pos);
 

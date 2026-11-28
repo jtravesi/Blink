@@ -86,6 +86,7 @@ void Game::Update(float dt, float steer)
             {
                 score += brick.GetPoints();
                 --bricksLeft;
+                ball.IncrementSpeed();
                 UpdateHud();
                 break;
             }
@@ -166,7 +167,7 @@ void Game::LaunchBall()
     // Straight up, give or take a random angle, so no two serves are alike.
     std::uniform_real_distribution<float> angle(-maxLaunchAngle, maxLaunchAngle);
     const float a = angle(rng);
-    ball.Launch({ std::sin(a), -std::cos(a) });
+    ball.Launch({ std::sin(a), -std::cos(a) }, launchSpeed + level * levelSpeedUp);
     ShowMessage("", "");
     mode = Mode::Play;
 }

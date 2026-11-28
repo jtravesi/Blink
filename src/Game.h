@@ -33,6 +33,10 @@ private:
     // Rules
     static constexpr int startLives = 3;
     static constexpr float maxLaunchAngle = 0.5f;  // radians from vertical
+    // Ball speed when it leaves the paddle, in pixels per second. Each
+    // level starts faster, and every brick speeds the ball up a little.
+    static constexpr float launchSpeed = 400.0f;
+    static constexpr float levelSpeedUp = 50.0f;
     Mode mode = Mode::Title;
     int level = 0;
     int lives = startLives;

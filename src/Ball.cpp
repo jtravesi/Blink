@@ -1,10 +1,11 @@
 #include "Ball.h"
+#include <algorithm>
 #include <cmath>
 
 Ball::Ball()
     :
     dir(0.0f, -1.0f),
-    speed(startSpeed)
+    speed(0.0f)
 {
     ball.setRadius(radius);
     ball.setFillColor(sf::Color::Magenta);
@@ -30,13 +31,13 @@ void Ball::Rebound(sf::Vector2f dir)
 
 void Ball::IncrementSpeed()
 {
-    speed += speedRate;
+    speed = std::min(speed + speedRate, maxSpeed);
 }
 
-void Ball::Launch(sf::Vector2f dir)
+void Ball::Launch(sf::Vector2f dir, float speed)
 {
     prevPos = pos;
-    speed = startSpeed;
+    this->speed = speed;
     Rebound(dir);
 }
 

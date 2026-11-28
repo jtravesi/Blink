@@ -13,8 +13,8 @@ public:
 
     // Movement
     void Update(float dt);
-    // Sends the ball off in dir at its starting speed
-    void Launch(sf::Vector2f dir);
+    // Sends the ball off in dir at the given speed, in pixels per second
+    void Launch(sf::Vector2f dir, float speed);
     void Rebound(sf::Vector2f dir);
     void IncrementSpeed();
 
@@ -43,8 +43,8 @@ private:
     static constexpr float radius = 7.0f;
 
     // Movement
-    static constexpr float speedRate = 20.0f;
-    static constexpr float startSpeed = 500.0f;
+    static constexpr float speedRate = 4.0f;
+    static constexpr float maxSpeed = 750.0f;
     sf::Vector2f pos;
     sf::Vector2f prevPos;
     sf::Vector2f dir;
