@@ -15,8 +15,6 @@ public:
 
     // Movement
     void Update(const float& dt);
-    void ReboundX();
-    void ReboundY();
     void Rebound(sf::Vector2f dir);
     void IncrementSpeed();
     void Respawn();

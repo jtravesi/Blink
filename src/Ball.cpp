@@ -29,16 +29,6 @@ void Ball::Update(const float& dt)
     ball.setPosition(pos);
 }
 
-void Ball::ReboundX()
-{
-    dir.x = -dir.x;
-}
-
-void Ball::ReboundY()
-{
-    dir.y = -dir.y;
-}
-
 void Ball::Rebound(sf::Vector2f dir)
 {
     this->dir = dir;
@@ -72,19 +62,33 @@ bool Ball::DoWallCollisions(const sf::FloatRect& walls)
 {
     const float right = walls.position.x + walls.size.x;
 
-    if(pos.y <= walls.position.y)
+    // Put the ball back on the wall and point it away from it. Flipping the
+    // direction alone would leave a ball that went past the wall bouncing
+    // back and forth outside it.
+    bool hit = false;
+
+    if (pos.y <= walls.position.y)
     {
-        ReboundY();
-        return true;
+        pos.y = walls.position.y;
+        dir.y = std::abs(dir.y);
+        hit = true;
     }
 
-    if (pos.x < walls.position.x || pos.x + 2.0f * radius > right)
+    if (pos.x <= walls.position.x)
     {
-        ReboundX();
-        return true;
+        pos.x = walls.position.x;
+        dir.x = std::abs(dir.x);
+        hit = true;
+    }
+    else if (pos.x + 2.0f * radius >= right)
+    {
+        pos.x = right - 2.0f * radius;
+        dir.x = -std::abs(dir.x);
+        hit = true;
     }
 
-    return false;
+    ball.setPosition(pos);
+    return hit;
 }
 
 void Ball::SetPosition(sf::Vector2f pos)
