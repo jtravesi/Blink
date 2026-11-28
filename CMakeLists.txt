@@ -69,3 +69,4 @@ add_custom_command(TARGET blink POST_BUILD
 
 install(TARGETS blink RUNTIME DESTINATION .)
 install(DIRECTORY Resources DESTINATION .)
+install(FILES LICENSE README.md DESTINATION .)
