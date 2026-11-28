@@ -43,17 +43,24 @@ int main()
 
         const float dt = std::min(clock.restart().asSeconds(), maxFrameTime);
 
-        float steer = 0.0f;
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+        // sf::Keyboard reads the global keyboard state, so the arrow keys
+        // would move the paddle while typing in another application. Pause
+        // instead while the window is in the background. It is still drawn,
+        // and display() keeps the frame limit.
+        if (window.hasFocus())
         {
-            steer -= 1.0f;
-        }
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
-        {
-            steer += 1.0f;
-        }
+            float steer = 0.0f;
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+            {
+                steer -= 1.0f;
+            }
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+            {
+                steer += 1.0f;
+            }
 
-        game.Update(dt, steer);
+            game.Update(dt, steer);
+        }
 
         window.clear();
         game.Render(window);
