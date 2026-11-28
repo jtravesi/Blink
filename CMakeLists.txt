@@ -35,7 +35,8 @@ add_executable(blink
     src/Game.cpp
     src/Ball.cpp
     src/Paddle.cpp
-    src/Brick.cpp)
+    src/Brick.cpp
+    src/Resources.cpp)
 
 target_link_libraries(blink PRIVATE SFML::Graphics SFML::Audio)
 
@@ -51,4 +52,11 @@ if(WIN32)
     target_link_libraries(blink PRIVATE SFML::Main)
 endif()
 
+# Keep the game's assets next to the executable so it runs straight from the
+# build directory.
+add_custom_command(TARGET blink POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/Resources $<TARGET_FILE_DIR:blink>/Resources)
+
 install(TARGETS blink RUNTIME DESTINATION .)
+install(DIRECTORY Resources DESTINATION .)
