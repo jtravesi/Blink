@@ -1,4 +1,5 @@
 #include "Paddle.h"
+#include <algorithm>
 #include <iostream>
 
 Paddle::Paddle(sf::Vector2f pos)
@@ -46,15 +47,21 @@ bool Paddle::DoBallCollision(Ball& ball) const
     sf::FloatRect paddleRect = paddle.getGlobalBounds();
     sf::FloatRect ballRect = ball.GetRect();
 
-    // Collision happens
-    if (paddleRect.findIntersection(ballRect))
+    // Only a falling ball that is still above the paddle bounces. Once its
+    // centre has dropped below the top of the paddle it is lost, even if the
+    // paddle slides under it.
+    const sf::Vector2f ballCenter = ballRect.getCenter();
+    const bool falling = ball.GetDirection().y > 0.0f;
+    const bool abovePaddle = ballCenter.y <= paddleRect.position.y;
+
+    if (falling && abovePaddle && paddleRect.findIntersection(ballRect))
     {
-        const float distFromCenter = (ballRect.position.x + ballRect.size.x / 2.0f) - (pos.x + width / 2.0f);
-        const float ratio = distFromCenter / (width / 2.0f);
+        // The further from the centre of the paddle, the wider the angle.
+        const float distFromCenter = ballCenter.x - (pos.x + width / 2.0f);
+        const float ratio = std::clamp(distFromCenter / (width / 2.0f), -1.0f, 1.0f);
 
+        ball.SetPosition({ ballRect.position.x, paddleRect.position.y - ballRect.size.y });
         ball.Rebound({ ratio, -1.0f });
-
-        // Need implementation of the edges? maybe not
         return true;
     }
 
