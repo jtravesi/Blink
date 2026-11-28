@@ -22,6 +22,8 @@ private:
 
     bool running = true;
     sf::Clock dtClock;
+    static constexpr float maxFrameTime = 1.0f / 30.0f;
+    static constexpr float maxBallStep = 3.0f;
 
     static constexpr unsigned int screenWidth = 800;
     static constexpr unsigned int screenHeight = 600;

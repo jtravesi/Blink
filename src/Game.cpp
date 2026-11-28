@@ -1,4 +1,6 @@
 #include "Game.h"
+#include <algorithm>
+#include <cmath>
 
 Game::Game()
     :
@@ -15,6 +17,8 @@ Game::Game()
             bricks[rows][cols] = Brick({ 50.0f + cols * Brick::GetWidth(), 50.0f + rows * Brick::GetHeight() }, sf::Color::Green);
         }
     }
+
+    window.setFramerateLimit(120);
 }
 
 Game::~Game()
@@ -32,27 +36,39 @@ void Game::UpdateEvents()
 
 void Game::Update()
 {
-    const float dt = dtClock.restart().asSeconds();
-
-    ball.Update(dt);
-    ball.DoWallCollisions(walls);
-
-    if (ball.Falls(walls.position.y + walls.size.y))
-    {
-        ball.Respawn();
-    }
+    // A long pause between frames (dragging the window, for example) would
+    // move the ball a long way at once, so cap the frame time: the game
+    // slows down instead.
+    const float dt = std::min(dtClock.restart().asSeconds(), maxFrameTime);
 
     paddle.Update(dt, walls);
-    paddle.DoBallCollision(ball);
 
-    // Break at most one brick per step. Where two bricks meet, the ball
-    // touches both at once, and bouncing off each would cancel out.
-    bool hitBrick = false;
-    for (int rows = 0; rows < numRows && !hitBrick; ++rows)
+    // Move the ball in steps shorter than its radius, so a fast ball can't
+    // skip over a brick or the paddle between two frames.
+    const int steps = std::max(1, static_cast<int>(std::ceil(ball.GetSpeed() * dt / maxBallStep)));
+    const float stepTime = dt / steps;
+
+    for (int step = 0; step < steps; ++step)
     {
-        for (int cols = 0; cols < numCols && !hitBrick; ++cols)
+        ball.Update(stepTime);
+        ball.DoWallCollisions(walls);
+
+        if (ball.Falls(walls.position.y + walls.size.y))
         {
-            hitBrick = bricks[rows][cols].DoBallCollision(ball);
+            ball.Respawn();
+        }
+
+        paddle.DoBallCollision(ball);
+
+        // Break at most one brick per step. Where two bricks meet, the ball
+        // touches both at once, and bouncing off each would cancel out.
+        bool hitBrick = false;
+        for (int rows = 0; rows < numRows && !hitBrick; ++rows)
+        {
+            for (int cols = 0; cols < numCols && !hitBrick; ++cols)
+            {
+                hitBrick = bricks[rows][cols].DoBallCollision(ball);
+            }
         }
     }
 }

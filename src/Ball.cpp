@@ -122,6 +122,11 @@ const sf::Vector2f Ball::GetDirection() const
     return dir;
 }
 
+float Ball::GetSpeed() const
+{
+    return speed;
+}
+
 void Ball::NormalizeDir()
 {
     const float norm = std::sqrt(dir.x * dir.x + dir.y * dir.y);

@@ -35,6 +35,7 @@ public:
     sf::FloatRect GetPreviousRect() const;
     const sf::Vector2f GetPosition() const;
     const sf::Vector2f GetDirection() const;
+    float GetSpeed() const;
 
 private:
     // Shape
