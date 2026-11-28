@@ -7,13 +7,15 @@
 class Game
 {
 public:
+    static constexpr unsigned int screenWidth = 800;
+    static constexpr unsigned int screenHeight = 600;
+
     Game();
 
-    void UpdateEvents();
-    void Update();
-    void Render();
-
-    bool IsRunning() const;
+    void HandleKey(sf::Keyboard::Key key);
+    // steer is -1 to move the paddle left, 1 to move it right, 0 to stop
+    void Update(float dt, float steer);
+    void Render(sf::RenderTarget& target) const;
 
 private:
     enum class Mode
@@ -24,15 +26,7 @@ private:
         GameOver
     };
 
-    sf::RenderWindow window;
-
-    bool running = true;
-    sf::Clock dtClock;
-    static constexpr float maxFrameTime = 1.0f / 30.0f;
     static constexpr float maxBallStep = 3.0f;
-
-    static constexpr unsigned int screenWidth = 800;
-    static constexpr unsigned int screenHeight = 600;
 
     // Rules
     static constexpr int startLives = 3;
@@ -73,5 +67,5 @@ private:
     void UpdateHud();
     // Text in the middle of the screen: a big title and up to two lines
     void ShowMessage(const sf::String& title, const sf::String& line, const sf::String& secondLine = "");
-    void RenderOverlay();
+    void RenderOverlay(sf::RenderTarget& target) const;
 };

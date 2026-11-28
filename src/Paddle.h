@@ -12,7 +12,8 @@ public:
     void Render(sf::RenderTarget& target) const;
 
     // Movement
-    void Update(float dt, const sf::FloatRect& walls);
+    // steer is -1 to move left, 1 to move right, 0 to stay
+    void Update(float dt, float steer, const sf::FloatRect& walls);
 
     // Collision
     bool DoBallCollision(Ball& ball) const;

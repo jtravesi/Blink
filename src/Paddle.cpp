@@ -24,17 +24,9 @@ void Paddle::Render(sf::RenderTarget& target) const
     target.draw(wing2);
 }
 
-void Paddle::Update(float dt, const sf::FloatRect& walls)
+void Paddle::Update(float dt, float steer, const sf::FloatRect& walls)
 {
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
-    {
-        pos.x -= speed * dt;
-    }
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
-    {
-        pos.x += speed * dt;
-    }
-
+    pos.x += steer * speed * dt;
     pos.x = ClampScreen(pos.x, walls);
 
     SetPosition(pos);

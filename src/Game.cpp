@@ -5,7 +5,6 @@
 
 Game::Game()
     :
-    window(sf::VideoMode({ screenWidth, screenHeight }), "Blink", sf::Style::Titlebar | sf::Style::Close),
     walls({ 0.0f, hudHeight }, { screenWidth, screenHeight - hudHeight }),
     paddle({ (screenWidth - Paddle::GetWidth()) / 2.0f, screenHeight - 60.0f })
 {
@@ -26,52 +25,33 @@ Game::Game()
     PlaceBallOnPaddle();
     UpdateHud();
     ShowMessage("BLINK", "Press Space to start", "Left and Right move the paddle. Esc quits.");
-
-    window.setFramerateLimit(120);
 }
 
-void Game::UpdateEvents()
+void Game::HandleKey(sf::Keyboard::Key key)
 {
-    while (const std::optional event = window.pollEvent())
+    if (key != sf::Keyboard::Key::Space)
     {
-        if (event->is<sf::Event::Closed>())
-        {
-            running = false;
-        }
-        else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
-        {
-            if (key->code == sf::Keyboard::Key::Escape)
-            {
-                running = false;
-            }
-            else if (key->code == sf::Keyboard::Key::Space)
-            {
-                if (mode == Mode::Serve)
-                {
-                    LaunchBall();
-                }
-                else if (mode == Mode::Title || mode == Mode::GameOver)
-                {
-                    NewGame();
-                }
-            }
-        }
+        return;
+    }
+
+    if (mode == Mode::Serve)
+    {
+        LaunchBall();
+    }
+    else if (mode == Mode::Title || mode == Mode::GameOver)
+    {
+        NewGame();
     }
 }
 
-void Game::Update()
+void Game::Update(float dt, float steer)
 {
-    // A long pause between frames (dragging the window, for example) would
-    // move the ball a long way at once, so cap the frame time: the game
-    // slows down instead.
-    const float dt = std::min(dtClock.restart().asSeconds(), maxFrameTime);
-
     if (mode == Mode::Title || mode == Mode::GameOver)
     {
         return;
     }
 
-    paddle.Update(dt, walls);
+    paddle.Update(dt, steer, walls);
 
     if (mode == Mode::Serve)
     {
@@ -115,28 +95,21 @@ void Game::Update()
     }
 }
 
-void Game::Render()
+void Game::Render(sf::RenderTarget& target) const
 {
-    window.clear();
-    ball.Render(window);
-    paddle.Render(window);
+    ball.Render(target);
+    paddle.Render(target);
     for (int rows = 0; rows < numRows; ++rows)
     {
         for (int cols = 0; cols < numCols; ++cols)
         {
-            bricks[rows][cols].Render(window);
+            bricks[rows][cols].Render(target);
         }
     }
-    window.draw(hudLine);
-    window.draw(scoreText);
-    window.draw(livesText);
-    RenderOverlay();
-    window.display();
-}
-
-bool Game::IsRunning() const
-{
-    return running;
+    target.draw(hudLine);
+    target.draw(scoreText);
+    target.draw(livesText);
+    RenderOverlay(target);
 }
 
 void Game::NewGame()
@@ -222,13 +195,13 @@ void Game::ShowMessage(const sf::String& title, const sf::String& line, const sf
     place(secondLineText, secondLine, 340.0f);
 }
 
-void Game::RenderOverlay()
+void Game::RenderOverlay(sf::RenderTarget& target) const
 {
     if (mode == Mode::Title || mode == Mode::GameOver)
     {
-        window.draw(dimmer);
-        window.draw(titleText);
+        target.draw(dimmer);
+        target.draw(titleText);
     }
-    window.draw(lineText);
-    window.draw(secondLineText);
+    target.draw(lineText);
+    target.draw(secondLineText);
 }
