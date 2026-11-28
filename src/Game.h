@@ -19,13 +19,12 @@ public:
 	//
 private:
 	sf::RenderWindow window;
-	sf::Event e;
 
 	bool running = true;
 	sf::Clock dtClock;
 
-	static constexpr int screenWidth = 800;
-	static constexpr int screenHeight = 600;
+	static constexpr unsigned int screenWidth = 800;
+	static constexpr unsigned int screenHeight = 600;
 
 	// User variables here
 	/* Entities */

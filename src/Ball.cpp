@@ -1,4 +1,5 @@
 #include "Ball.h"
+#include <cmath>
 
 Ball::Ball(const sf::Vector2f& startPos, const sf::Vector2f& startDir)
 	:
@@ -67,16 +68,15 @@ bool Ball::Falls(float bottomWalls) const
 
 bool Ball::DoWallCollisions(const sf::FloatRect& walls)
 {
-	const float right = walls.left + walls.width;
-	const float bottom = walls.top + walls.height;
+	const float right = walls.position.x + walls.size.x;
 
-	if(pos.y <= walls.top)
+	if(pos.y <= walls.position.y)
 	{
 		ReboundY();
 		return true;
 	}
 
-	if (pos.x < walls.left || pos.x + 2.0f * radius > right)
+	if (pos.x < walls.position.x || pos.x + 2.0f * radius > right)
 	{
 		ReboundX();
 		return true;

@@ -12,7 +12,7 @@ Paddle::Paddle(sf::Vector2f pos)
 	wing1.setPosition(pos);
 	wing1.setFillColor(sf::Color::Blue);
 	wing1.setSize(sf::Vector2f(wingWidth, height));
-	wing2.setPosition(pos.x + width - wingWidth, pos.y);
+	wing2.setPosition({ pos.x + width - wingWidth, pos.y });
 	wing2.setFillColor(sf::Color::Blue);
 	wing2.setSize(sf::Vector2f(wingWidth, height));
 }
@@ -26,12 +26,12 @@ void Paddle::Render(sf::RenderTarget& target)
 
 void Paddle::Update(const float& dt, const sf::FloatRect& walls)
 {
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
 	{
 		pos.x -= speed * dt;
 		std::cout << pos.x << std::endl;
 	}
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
 	{
 		pos.x += speed * dt;
 	}
@@ -47,9 +47,9 @@ bool Paddle::DoBallCollision(Ball& ball) const
 	sf::FloatRect ballRect = ball.GetRect();
 
 	// Collision happens
-	if (paddleRect.intersects(ballRect))
+	if (paddleRect.findIntersection(ballRect))
 	{
-		const float distFromCenter = (ballRect.left + ballRect.width / 2.0f) - (pos.x + width / 2.0f);
+		const float distFromCenter = (ballRect.position.x + ballRect.size.x / 2.0f) - (pos.x + width / 2.0f);
 		const float ratio = distFromCenter / (width / 2.0f);
 
 		ball.Rebound({ ratio, -1.0f });
@@ -63,10 +63,10 @@ bool Paddle::DoBallCollision(Ball& ball) const
 
 float Paddle::ClampScreen(float x, const sf::FloatRect& walls)
 {
-	const float wallsRight = walls.left + walls.width;
-	if (x <= walls.left)
+	const float wallsRight = walls.position.x + walls.size.x;
+	if (x <= walls.position.x)
 	{
-		return walls.left;
+		return walls.position.x;
 	}
 	else if (x + width > wallsRight)
 	{
@@ -80,5 +80,5 @@ void Paddle::SetPosition(sf::Vector2f pos)
 {
 	paddle.setPosition(pos);
 	wing1.setPosition(pos);
-	wing2.setPosition(pos.x + width-wingWidth, pos.y);
+	wing2.setPosition({ pos.x + width - wingWidth, pos.y });
 }

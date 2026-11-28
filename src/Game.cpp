@@ -2,8 +2,8 @@
 
 Game::Game()
     :
-    window(sf::VideoMode(screenWidth, screenHeight), "Blink"),
-    walls(0.0f, 0.0f, screenWidth, screenHeight),
+    window(sf::VideoMode({ screenWidth, screenHeight }), "Blink"),
+    walls({ 0.0f, 0.0f }, { screenWidth, screenHeight }),
     ball({ screenWidth / 2.0f, screenHeight / 2.0f }, { 0.0f, 1.0f }),
     paddle({ screenWidth / 3.0f, 8.0f * screenHeight / 10.0f })
 {
@@ -23,9 +23,9 @@ Game::~Game()
 
 void Game::UpdateEvents()
 {
-    while (window.pollEvent(e))
+    while (const std::optional event = window.pollEvent())
     {
-        if (e.type == sf::Event::Closed)
+        if (event->is<sf::Event::Closed>())
             running = false;
     }
 }
@@ -37,7 +37,7 @@ void Game::Update()
     ball.Update(dt);
     ball.DoWallCollisions(walls);
 
-    if (ball.Falls(walls.top + walls.height))
+    if (ball.Falls(walls.position.y + walls.size.y))
     {
         ball.Respawn();
     }

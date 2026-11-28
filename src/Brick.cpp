@@ -16,7 +16,7 @@ void Brick::DoBallCollision(Ball& ball)
 	const sf::FloatRect ballRect = ball.GetRect();
 	const sf::FloatRect brickRect = shape.getGlobalBounds();
 
-	if (ballRect.intersects(brickRect) && !isDestroyed)
+	if (ballRect.findIntersection(brickRect) && !isDestroyed)
 	{
 		isDestroyed = true;
 		ball.ReboundY();
