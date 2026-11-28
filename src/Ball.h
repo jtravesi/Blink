@@ -1,8 +1,6 @@
 #pragma once
 
-#include <SFML/Window.hpp>
 #include <SFML/Graphics.hpp>
-#include <SFML/Audio.hpp>
 
 class Ball
 {
@@ -11,10 +9,10 @@ public:
     Ball(const sf::Vector2f& startPos, const sf::Vector2f& startDir);
 
     // Render
-    void Render(sf::RenderTarget& target);
+    void Render(sf::RenderTarget& target) const;
 
     // Movement
-    void Update(const float& dt);
+    void Update(float dt);
     void Rebound(sf::Vector2f dir);
     void IncrementSpeed();
     void Respawn();
@@ -33,15 +31,14 @@ public:
     sf::FloatRect GetRect() const;
     // Where the ball was before the last Update
     sf::FloatRect GetPreviousRect() const;
-    const sf::Vector2f GetPosition() const;
-    const sf::Vector2f GetDirection() const;
+    sf::Vector2f GetPosition() const;
+    sf::Vector2f GetDirection() const;
     float GetSpeed() const;
 
 private:
     // Shape
     sf::CircleShape ball;
     static constexpr float radius = 7.0f;
-    sf::Color color;
 
     // Movement
     static constexpr float speedRate = 20.0f;

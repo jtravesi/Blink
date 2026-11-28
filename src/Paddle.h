@@ -9,10 +9,10 @@ public:
     Paddle(sf::Vector2f pos);
 
     // Render
-    void Render(sf::RenderTarget& target);
+    void Render(sf::RenderTarget& target) const;
 
     // Movement
-    void Update(const float& dt, const sf::FloatRect& walls);
+    void Update(float dt, const sf::FloatRect& walls);
 
     // Collision
     bool DoBallCollision(Ball& ball) const;
@@ -33,5 +33,5 @@ private:
     void SetPosition(sf::Vector2f pos);
 
     // Keep paddle inside the walls
-    float ClampScreen(float x, const sf::FloatRect& walls);
+    float ClampScreen(float x, const sf::FloatRect& walls) const;
 };

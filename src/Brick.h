@@ -13,7 +13,7 @@ public:
     bool DoBallCollision(Ball& ball);
 
     // Render
-    void Render(sf::RenderTarget& target);
+    void Render(sf::RenderTarget& target) const;
 
     // Getters
     static float GetWidth();

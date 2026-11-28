@@ -17,12 +17,12 @@ Ball::Ball(const sf::Vector2f& startPos, const sf::Vector2f& startDir)
     ball.setFillColor(sf::Color::Magenta);
 }
 
-void Ball::Render(sf::RenderTarget& target)
+void Ball::Render(sf::RenderTarget& target) const
 {
     target.draw(ball);
 }
 
-void Ball::Update(const float& dt)
+void Ball::Update(float dt)
 {
     prevPos = pos;
     pos += dir * speed * dt;
@@ -112,12 +112,12 @@ sf::FloatRect Ball::GetPreviousRect() const
     return { prevPos, { 2.0f * radius, 2.0f * radius } };
 }
 
-const sf::Vector2f Ball::GetPosition() const
+sf::Vector2f Ball::GetPosition() const
 {
     return pos;
 }
 
-const sf::Vector2f Ball::GetDirection() const
+sf::Vector2f Ball::GetDirection() const
 {
     return dir;
 }

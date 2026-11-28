@@ -1,6 +1,5 @@
 #include "Paddle.h"
 #include <algorithm>
-#include <iostream>
 
 Paddle::Paddle(sf::Vector2f pos)
     :
@@ -18,19 +17,18 @@ Paddle::Paddle(sf::Vector2f pos)
     wing2.setSize(sf::Vector2f(wingWidth, height));
 }
 
-void Paddle::Render(sf::RenderTarget& target)
+void Paddle::Render(sf::RenderTarget& target) const
 {
     target.draw(paddle);
     target.draw(wing1);
     target.draw(wing2);
 }
 
-void Paddle::Update(const float& dt, const sf::FloatRect& walls)
+void Paddle::Update(float dt, const sf::FloatRect& walls)
 {
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
     {
         pos.x -= speed * dt;
-        std::cout << pos.x << std::endl;
     }
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
     {
@@ -68,7 +66,7 @@ bool Paddle::DoBallCollision(Ball& ball) const
     return false;
 }
 
-float Paddle::ClampScreen(float x, const sf::FloatRect& walls)
+float Paddle::ClampScreen(float x, const sf::FloatRect& walls) const
 {
     const float wallsRight = walls.position.x + walls.size.x;
     if (x <= walls.position.x)

@@ -4,12 +4,11 @@
 
 Game::Game()
     :
-    window(sf::VideoMode({ screenWidth, screenHeight }), "Blink"),
+    window(sf::VideoMode({ screenWidth, screenHeight }), "Blink", sf::Style::Titlebar | sf::Style::Close),
     walls({ 0.0f, 0.0f }, { screenWidth, screenHeight }),
     ball({ screenWidth / 2.0f, screenHeight / 2.0f }, { 0.0f, 1.0f }),
     paddle({ screenWidth / 3.0f, 8.0f * screenHeight / 10.0f })
 {
-
     for (int rows = 0; rows < numRows; ++rows)
     {
         for (int cols = 0; cols < numCols; ++cols)
@@ -19,10 +18,6 @@ Game::Game()
     }
 
     window.setFramerateLimit(120);
-}
-
-Game::~Game()
-{
 }
 
 void Game::UpdateEvents()
@@ -76,7 +71,6 @@ void Game::Update()
 void Game::Render()
 {
     window.clear();
-    // Render things here
     ball.Render(window);
     paddle.Render(window);
     for (int rows = 0; rows < numRows; ++rows)
@@ -86,7 +80,6 @@ void Game::Render()
             bricks[rows][cols].Render(window);
         }
     }
-    //
     window.display();
 }
 

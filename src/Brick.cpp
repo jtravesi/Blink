@@ -78,7 +78,7 @@ bool Brick::DoBallCollision(Ball& ball)
     return true;
 }
 
-void Brick::Render(sf::RenderTarget& target)
+void Brick::Render(sf::RenderTarget& target) const
 {
     if (!isDestroyed)
     {
