@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "Levels.h"
 #include "Resources.h"
 #include <algorithm>
 #include <cmath>
@@ -38,7 +39,7 @@ void Game::HandleKey(sf::Keyboard::Key key)
     {
         LaunchBall();
     }
-    else if (mode == Mode::Title || mode == Mode::GameOver)
+    else if (OnScreen())
     {
         NewGame();
     }
@@ -46,7 +47,7 @@ void Game::HandleKey(sf::Keyboard::Key key)
 
 void Game::Update(float dt, float steer)
 {
-    if (mode == Mode::Title || mode == Mode::GameOver)
+    if (OnScreen())
     {
         return;
     }
@@ -79,18 +80,21 @@ void Game::Update(float dt, float steer)
 
         // Break at most one brick per step. Where two bricks meet, the ball
         // touches both at once, and bouncing off each would cancel out.
-        bool hitBrick = false;
-        for (int rows = 0; rows < numRows && !hitBrick; ++rows)
+        for (Brick& brick : bricks)
         {
-            for (int cols = 0; cols < numCols && !hitBrick; ++cols)
+            if (brick.DoBallCollision(ball))
             {
-                hitBrick = bricks[rows][cols].DoBallCollision(ball);
+                score += brick.GetPoints();
+                --bricksLeft;
+                UpdateHud();
+                break;
             }
         }
-        if (hitBrick)
+
+        if (bricksLeft == 0)
         {
-            score += pointsPerBrick;
-            UpdateHud();
+            ClearLevel();
+            return;
         }
     }
 }
@@ -99,15 +103,13 @@ void Game::Render(sf::RenderTarget& target) const
 {
     ball.Render(target);
     paddle.Render(target);
-    for (int rows = 0; rows < numRows; ++rows)
+    for (const Brick& brick : bricks)
     {
-        for (int cols = 0; cols < numCols; ++cols)
-        {
-            bricks[rows][cols].Render(target);
-        }
+        brick.Render(target);
     }
     target.draw(hudLine);
     target.draw(scoreText);
+    target.draw(levelText);
     target.draw(livesText);
     RenderOverlay(target);
 }
@@ -116,22 +118,40 @@ void Game::NewGame()
 {
     lives = startLives;
     score = 0;
+    StartLevel(0);
+}
+
+void Game::StartLevel(int index)
+{
+    level = index;
     BuildBricks();
     PlaceBallOnPaddle();
     UpdateHud();
-    ShowMessage("", "Press Space to launch");
+    ShowMessage("", "LEVEL " + std::to_string(level + 1), "Press Space to launch");
     mode = Mode::Serve;
 }
 
 void Game::BuildBricks()
 {
-    for (int rows = 0; rows < numRows; ++rows)
+    // Centre the wall horizontally, a little below the status bar.
+    const float left = (screenWidth - levelColumns * Brick::GetWidth()) / 2.0f;
+    const float top = hudHeight + 40.0f;
+
+    bricks.clear();
+    const Layout& layout = levels[level];
+    for (int row = 0; row < levelRows; ++row)
     {
-        for (int cols = 0; cols < numCols; ++cols)
+        for (int col = 0; col < levelColumns; ++col)
         {
-            bricks[rows][cols] = Brick({ 50.0f + cols * Brick::GetWidth(), hudHeight + 40.0f + rows * Brick::GetHeight() }, sf::Color::Green);
+            const BrickStyle style = StyleFor(layout[row][col]);
+            if (style.points > 0)
+            {
+                bricks.emplace_back(sf::Vector2f(left + col * Brick::GetWidth(), top + row * Brick::GetHeight()),
+                                    style.color, style.points);
+            }
         }
     }
+    bricksLeft = static_cast<int>(bricks.size());
 }
 
 void Game::PlaceBallOnPaddle()
@@ -169,12 +189,34 @@ void Game::LoseLife()
     }
 }
 
+void Game::ClearLevel()
+{
+    if (level + 1 < static_cast<int>(levels.size()))
+    {
+        StartLevel(level + 1);
+    }
+    else
+    {
+        PlaceBallOnPaddle();
+        ShowMessage("YOU WIN!", "Score " + std::to_string(score), "Press Space to play again");
+        mode = Mode::Victory;
+    }
+}
+
+bool Game::OnScreen() const
+{
+    return mode == Mode::Title || mode == Mode::GameOver || mode == Mode::Victory;
+}
+
 void Game::UpdateHud()
 {
     const float y = std::round((hudHeight - textSize) / 2.0f);
 
     scoreText.setString("SCORE " + std::to_string(score));
     scoreText.setPosition({ 16.0f, y });
+
+    levelText.setString("LEVEL " + std::to_string(level + 1));
+    levelText.setPosition({ std::round((screenWidth - levelText.getLocalBounds().size.x) / 2.0f), y });
 
     livesText.setString("LIVES " + std::to_string(lives));
     livesText.setPosition({ std::round(screenWidth - 16.0f - livesText.getLocalBounds().size.x), y });
@@ -189,15 +231,16 @@ void Game::ShowMessage(const sf::String& title, const sf::String& line, const sf
         text.setPosition({ std::round((screenWidth - text.getLocalBounds().size.x) / 2.0f), y });
     };
 
-    // Without a title, the line sits between the bricks and the paddle.
-    place(titleText, title, 200.0f);
-    place(lineText, line, title.isEmpty() ? 360.0f : 300.0f);
-    place(secondLineText, secondLine, 340.0f);
+    // Without a title, the lines sit between the bricks and the paddle.
+    const bool hasTitle = !title.isEmpty();
+    place(titleText, title, 256.0f);
+    place(lineText, line, hasTitle ? 336.0f : 344.0f);
+    place(secondLineText, secondLine, hasTitle ? 368.0f : 376.0f);
 }
 
 void Game::RenderOverlay(sf::RenderTarget& target) const
 {
-    if (mode == Mode::Title || mode == Mode::GameOver)
+    if (OnScreen())
     {
         target.draw(dimmer);
         target.draw(titleText);

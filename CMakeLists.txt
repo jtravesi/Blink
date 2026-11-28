@@ -36,6 +36,7 @@ add_executable(blink
     src/Ball.cpp
     src/Paddle.cpp
     src/Brick.cpp
+    src/Levels.cpp
     src/Resources.cpp)
 
 target_link_libraries(blink PRIVATE SFML::Graphics SFML::Audio)

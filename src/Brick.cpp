@@ -1,9 +1,9 @@
 #include "Brick.h"
 #include <cmath>
 
-Brick::Brick(sf::Vector2f pos, sf::Color color)
+Brick::Brick(sf::Vector2f pos, sf::Color color, int points)
     :
-    color(color)
+    points(points)
 {
     shape.setPosition(pos);
     shape.setFillColor(color);
@@ -84,6 +84,16 @@ void Brick::Render(sf::RenderTarget& target) const
     {
         target.draw(shape);
     }
+}
+
+bool Brick::IsDestroyed() const
+{
+    return isDestroyed;
+}
+
+int Brick::GetPoints() const
+{
+    return points;
 }
 
 float Brick::GetWidth()

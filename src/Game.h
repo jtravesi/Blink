@@ -3,6 +3,7 @@
 #include "Paddle.h"
 #include "Brick.h"
 #include <random>
+#include <vector>
 
 class Game
 {
@@ -23,7 +24,8 @@ private:
         Title,
         Serve,  // The ball rests on the paddle until the player launches it
         Play,
-        GameOver
+        GameOver,
+        Victory
     };
 
     static constexpr float maxBallStep = 3.0f;
@@ -31,8 +33,8 @@ private:
     // Rules
     static constexpr int startLives = 3;
     static constexpr float maxLaunchAngle = 0.5f;  // radians from vertical
-    static constexpr int pointsPerBrick = 10;
     Mode mode = Mode::Title;
+    int level = 0;
     int lives = startLives;
     int score = 0;
     std::mt19937 rng{ std::random_device{}() };
@@ -44,6 +46,7 @@ private:
     static constexpr unsigned int titleSize = 48;
     sf::Font font;
     sf::Text scoreText{ font, "", textSize };
+    sf::Text levelText{ font, "", textSize };
     sf::Text livesText{ font, "", textSize };
     sf::Text titleText{ font, "", titleSize };
     sf::Text lineText{ font, "", textSize };
@@ -55,15 +58,18 @@ private:
     sf::FloatRect walls;
     Ball ball;
     Paddle paddle;
-    static constexpr int numRows = 2;
-    static constexpr int numCols = 9;
-    Brick bricks[numRows][numCols];
+    std::vector<Brick> bricks;
+    int bricksLeft = 0;
 
     void NewGame();
+    void StartLevel(int index);
     void BuildBricks();
     void PlaceBallOnPaddle();
     void LaunchBall();
     void LoseLife();
+    void ClearLevel();
+    // True on the title, game over and victory screens
+    bool OnScreen() const;
     void UpdateHud();
     // Text in the middle of the screen: a big title and up to two lines
     void ShowMessage(const sf::String& title, const sf::String& line, const sf::String& secondLine = "");
