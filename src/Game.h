@@ -2,6 +2,7 @@
 
 #include "Paddle.h"
 #include "Brick.h"
+#include <random>
 
 class Game
 {
@@ -15,6 +16,12 @@ public:
     bool IsRunning() const;
 
 private:
+    enum class Mode
+    {
+        Serve,  // The ball rests on the paddle until the player launches it
+        Play
+    };
+
     sf::RenderWindow window;
 
     bool running = true;
@@ -25,6 +32,13 @@ private:
     static constexpr unsigned int screenWidth = 800;
     static constexpr unsigned int screenHeight = 600;
 
+    // Rules
+    static constexpr int startLives = 3;
+    static constexpr float maxLaunchAngle = 0.5f;  // radians from vertical
+    Mode mode = Mode::Serve;
+    int lives = startLives;
+    std::mt19937 rng{ std::random_device{}() };
+
     // Entities
     sf::FloatRect walls;
     Ball ball;
@@ -32,4 +46,9 @@ private:
     static constexpr int numRows = 2;
     static constexpr int numCols = 9;
     Brick bricks[numRows][numCols];
+
+    void BuildBricks();
+    void PlaceBallOnPaddle();
+    void LaunchBall();
+    void LoseLife();
 };

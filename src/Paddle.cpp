@@ -87,3 +87,13 @@ void Paddle::SetPosition(sf::Vector2f pos)
     wing1.setPosition(pos);
     wing2.setPosition({ pos.x + width - wingWidth, pos.y });
 }
+
+sf::FloatRect Paddle::GetRect() const
+{
+    return paddle.getGlobalBounds();
+}
+
+float Paddle::GetWidth()
+{
+    return width;
+}

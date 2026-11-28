@@ -17,6 +17,10 @@ public:
     // Collision
     bool DoBallCollision(Ball& ball) const;
 
+    // Getters
+    sf::FloatRect GetRect() const;
+    static float GetWidth();
+
 private:
     // Shape
     sf::RectangleShape paddle;

@@ -1,18 +1,11 @@
 #include "Ball.h"
 #include <cmath>
 
-Ball::Ball(const sf::Vector2f& startPos, const sf::Vector2f& startDir)
+Ball::Ball()
     :
-    startPos(startPos),
-    startDir(startDir),
-    pos(startPos),
-    prevPos(startPos),
-    dir(startDir),
+    dir(0.0f, -1.0f),
     speed(startSpeed)
 {
-    NormalizeDir();
-
-    ball.setPosition(pos);
     ball.setRadius(radius);
     ball.setFillColor(sf::Color::Magenta);
 }
@@ -40,11 +33,11 @@ void Ball::IncrementSpeed()
     speed += speedRate;
 }
 
-void Ball::Respawn()
+void Ball::Launch(sf::Vector2f dir)
 {
-    pos = startPos;
-    dir = startDir;
+    prevPos = pos;
     speed = startSpeed;
+    Rebound(dir);
 }
 
 bool Ball::Falls(float bottomWalls) const
@@ -125,6 +118,11 @@ sf::Vector2f Ball::GetDirection() const
 float Ball::GetSpeed() const
 {
     return speed;
+}
+
+float Ball::GetDiameter()
+{
+    return 2.0f * radius;
 }
 
 void Ball::NormalizeDir()

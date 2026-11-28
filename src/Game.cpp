@@ -6,16 +6,10 @@ Game::Game()
     :
     window(sf::VideoMode({ screenWidth, screenHeight }), "Blink", sf::Style::Titlebar | sf::Style::Close),
     walls({ 0.0f, 0.0f }, { screenWidth, screenHeight }),
-    ball({ screenWidth / 2.0f, screenHeight / 2.0f }, { 0.0f, 1.0f }),
-    paddle({ screenWidth / 3.0f, 8.0f * screenHeight / 10.0f })
+    paddle({ (screenWidth - Paddle::GetWidth()) / 2.0f, screenHeight - 60.0f })
 {
-    for (int rows = 0; rows < numRows; ++rows)
-    {
-        for (int cols = 0; cols < numCols; ++cols)
-        {
-            bricks[rows][cols] = Brick({ 50.0f + cols * Brick::GetWidth(), 50.0f + rows * Brick::GetHeight() }, sf::Color::Green);
-        }
-    }
+    BuildBricks();
+    PlaceBallOnPaddle();
 
     window.setFramerateLimit(120);
 }
@@ -25,7 +19,20 @@ void Game::UpdateEvents()
     while (const std::optional event = window.pollEvent())
     {
         if (event->is<sf::Event::Closed>())
+        {
             running = false;
+        }
+        else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
+        {
+            if (key->code == sf::Keyboard::Key::Escape)
+            {
+                running = false;
+            }
+            else if (key->code == sf::Keyboard::Key::Space && mode == Mode::Serve)
+            {
+                LaunchBall();
+            }
+        }
     }
 }
 
@@ -37,6 +44,12 @@ void Game::Update()
     const float dt = std::min(dtClock.restart().asSeconds(), maxFrameTime);
 
     paddle.Update(dt, walls);
+
+    if (mode == Mode::Serve)
+    {
+        PlaceBallOnPaddle();
+        return;
+    }
 
     // Move the ball in steps shorter than its radius, so a fast ball can't
     // skip over a brick or the paddle between two frames.
@@ -50,7 +63,8 @@ void Game::Update()
 
         if (ball.Falls(walls.position.y + walls.size.y))
         {
-            ball.Respawn();
+            LoseLife();
+            return;
         }
 
         paddle.DoBallCollision(ball);
@@ -86,4 +100,44 @@ void Game::Render()
 bool Game::IsRunning() const
 {
     return running;
+}
+
+void Game::BuildBricks()
+{
+    for (int rows = 0; rows < numRows; ++rows)
+    {
+        for (int cols = 0; cols < numCols; ++cols)
+        {
+            bricks[rows][cols] = Brick({ 50.0f + cols * Brick::GetWidth(), 50.0f + rows * Brick::GetHeight() }, sf::Color::Green);
+        }
+    }
+}
+
+void Game::PlaceBallOnPaddle()
+{
+    const sf::FloatRect paddleRect = paddle.GetRect();
+    ball.SetPosition({ paddleRect.getCenter().x - Ball::GetDiameter() / 2.0f,
+                       paddleRect.position.y - Ball::GetDiameter() });
+}
+
+void Game::LaunchBall()
+{
+    // Straight up, give or take a random angle, so no two serves are alike.
+    std::uniform_real_distribution<float> angle(-maxLaunchAngle, maxLaunchAngle);
+    const float a = angle(rng);
+    ball.Launch({ std::sin(a), -std::cos(a) });
+    mode = Mode::Play;
+}
+
+void Game::LoseLife()
+{
+    --lives;
+    if (lives == 0)
+    {
+        // Out of lives: start over.
+        lives = startLives;
+        BuildBricks();
+    }
+    PlaceBallOnPaddle();
+    mode = Mode::Serve;
 }
