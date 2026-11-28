@@ -2,6 +2,7 @@
 
 #include "Paddle.h"
 #include "Brick.h"
+#include <SFML/Audio.hpp>
 #include <random>
 #include <vector>
 
@@ -57,6 +58,18 @@ private:
     sf::Text secondLineText{ font, "", textSize };
     sf::RectangleShape hudLine;
     sf::RectangleShape dimmer;
+
+    // Sounds. Each has its own buffer, so one never cuts off another.
+    sf::SoundBuffer paddleBuffer;
+    sf::SoundBuffer brickBuffer;
+    sf::SoundBuffer wallBuffer;
+    sf::SoundBuffer loseBuffer;
+    sf::SoundBuffer levelBuffer;
+    sf::Sound paddleSound{ paddleBuffer };
+    sf::Sound brickSound{ brickBuffer };
+    sf::Sound wallSound{ wallBuffer };
+    sf::Sound loseSound{ loseBuffer };
+    sf::Sound levelSound{ levelBuffer };
 
     // Entities
     sf::FloatRect walls;

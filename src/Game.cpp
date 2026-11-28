@@ -15,6 +15,15 @@ Game::Game()
     }
     font.setSmooth(false);
 
+    if (!paddleBuffer.loadFromFile(ResourcePath("Audio/paddle.wav")) ||
+        !brickBuffer.loadFromFile(ResourcePath("Audio/brick.wav")) ||
+        !wallBuffer.loadFromFile(ResourcePath("Audio/wall.wav")) ||
+        !loseBuffer.loadFromFile(ResourcePath("Audio/lose.wav")) ||
+        !levelBuffer.loadFromFile(ResourcePath("Audio/level.wav")))
+    {
+        sf::err() << "Could not load the sounds\n";
+    }
+
     hudLine.setSize({ static_cast<float>(screenWidth), 2.0f });
     hudLine.setPosition({ 0.0f, hudHeight - 2.0f });
     hudLine.setFillColor(sf::Color(90, 90, 90));
@@ -68,7 +77,10 @@ void Game::Update(float dt, float steer)
     for (int step = 0; step < steps; ++step)
     {
         ball.Update(stepTime);
-        ball.DoWallCollisions(walls);
+        if (ball.DoWallCollisions(walls))
+        {
+            wallSound.play();
+        }
 
         if (ball.Falls(walls.position.y + walls.size.y))
         {
@@ -76,7 +88,10 @@ void Game::Update(float dt, float steer)
             return;
         }
 
-        paddle.DoBallCollision(ball);
+        if (paddle.DoBallCollision(ball))
+        {
+            paddleSound.play();
+        }
 
         // Break at most one brick per step. Where two bricks meet, the ball
         // touches both at once, and bouncing off each would cancel out.
@@ -87,6 +102,9 @@ void Game::Update(float dt, float steer)
                 score += brick.GetPoints();
                 --bricksLeft;
                 ball.IncrementSpeed();
+                // Higher rows, which are worth more, sound higher.
+                brickSound.setPitch(1.0f + (brick.GetPoints() - 10) / 100.0f);
+                brickSound.play();
                 UpdateHud();
                 break;
             }
@@ -174,6 +192,7 @@ void Game::LaunchBall()
 
 void Game::LoseLife()
 {
+    loseSound.play();
     --lives;
     UpdateHud();
     PlaceBallOnPaddle();
@@ -192,6 +211,7 @@ void Game::LoseLife()
 
 void Game::ClearLevel()
 {
+    levelSound.play();
     if (level + 1 < static_cast<int>(levels.size()))
     {
         StartLevel(level + 1);
