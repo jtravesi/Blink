@@ -5,30 +5,29 @@
 class Brick
 {
 public:
-	// Constructor
-	Brick() = default;
-	Brick(sf::Vector2f pos, sf::Color color);
+    // Constructor
+    Brick(sf::Vector2f pos, sf::Color color, int points);
 
-	// Update
-	void DoBallCollision(Ball& ball);
+    // Update. Returns true if the ball hit the brick.
+    bool DoBallCollision(Ball& ball);
 
-	// Render
-	void Render(sf::RenderTarget& target);
+    // Render
+    void Render(sf::RenderTarget& target) const;
 
-	// Getters
-	static float GetWidth();
-	static float GetHeight();
+    // Getters
+    bool IsDestroyed() const;
+    int GetPoints() const;
+    static float GetWidth();
+    static float GetHeight();
 
 private:
-	// Appearance
-	static constexpr float width = 75.0f;
-	static constexpr float height = 25.0f;
-	static constexpr float padding = 3.0f;
-	sf::RectangleShape shape;
-	sf::Color color;
+    // Appearance
+    static constexpr float width = 75.0f;
+    static constexpr float height = 25.0f;
+    static constexpr float padding = 3.0f;
+    sf::RectangleShape shape;
 
-	// State
-	bool isDestroyed = false;
-
+    // State
+    int points;
+    bool isDestroyed = false;
 };
-

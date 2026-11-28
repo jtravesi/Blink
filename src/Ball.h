@@ -1,53 +1,55 @@
 #pragma once
 
-#include <SFML/Window.hpp>
 #include <SFML/Graphics.hpp>
-#include <SFML/Audio.hpp>
 
 class Ball
 {
 public:
-	// Constructor
-	Ball(const sf::Vector2f& startPos, const sf::Vector2f& startDir);
+    // Constructor
+    Ball();
 
-	// Render
-	void Render(sf::RenderTarget& target);
+    // Render
+    void Render(sf::RenderTarget& target) const;
 
-	// Movement
-	void Update(const float& dt);
-	void ReboundX();
-	void ReboundY();
-	void Rebound(sf::Vector2f dir);
-	void IncrementSpeed();
-	void Respawn();
+    // Movement
+    void Update(float dt);
+    // Sends the ball off in dir at the given speed, in pixels per second
+    void Launch(sf::Vector2f dir, float speed);
+    void Rebound(sf::Vector2f dir);
+    void IncrementSpeed();
 
-	// Logic
-	bool Falls(float bottomWalls) const;
+    // Logic
+    bool Falls(float bottomWalls) const;
 
-	// Collision
-	bool DoWallCollisions(const sf::FloatRect& walls);
+    // Collision
+    bool DoWallCollisions(const sf::FloatRect& walls);
 
-	// Getters
-	sf::FloatRect GetRect() const;
-	const sf::Vector2f GetPosition() const;
-	const sf::Vector2f GetDirection() const;
+    // Setters
+    void SetPosition(sf::Vector2f pos);
+    void SetDirection(sf::Vector2f dir);
+
+    // Getters
+    sf::FloatRect GetRect() const;
+    // Where the ball was before the last Update
+    sf::FloatRect GetPreviousRect() const;
+    sf::Vector2f GetPosition() const;
+    sf::Vector2f GetDirection() const;
+    float GetSpeed() const;
+    static float GetDiameter();
 
 private:
-	// Shape
-	sf::CircleShape ball;
-	static constexpr float radius = 7.0f;
-	sf::Color color;
+    // Shape
+    sf::CircleShape ball;
+    static constexpr float radius = 7.0f;
 
-	// Movement
-	static constexpr float speedRate = 20.0f;
-	static constexpr float startSpeed = 500.0f;
-	const sf::Vector2f startPos;
-	sf::Vector2f startDir;
-	sf::Vector2f pos;
-	sf::Vector2f dir;
-	float speed;
+    // Movement
+    static constexpr float speedRate = 4.0f;
+    static constexpr float maxSpeed = 750.0f;
+    sf::Vector2f pos;
+    sf::Vector2f prevPos;
+    sf::Vector2f dir;
+    float speed;
 
-	// Functions
-	void NormalizeDir();
+    // Functions
+    void NormalizeDir();
 };
-
